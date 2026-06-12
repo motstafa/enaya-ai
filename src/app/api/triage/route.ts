@@ -58,7 +58,7 @@ Start with the most critical action. Keep it calm, clear, and actionable.`;
     const ai = new GoogleGenAI({ apiKey });
 
     // Use streaming for faster perceived latency
-    const stream = ai.models.generateContentStream({
+    const stream = await ai.models.generateContentStream({
       model: "gemini-2.5-flash",
       contents: userPrompt,
       config: {
