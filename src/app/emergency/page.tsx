@@ -19,6 +19,7 @@ import type {
   BreathingAnswer,
   BleedingAnswer,
   TraumaType,
+  TriageAnswers,
 } from "@/types/emergency";
 
 function EmergencyFlow() {
@@ -33,14 +34,6 @@ function EmergencyFlow() {
       dispatch({ type: "SET_LANGUAGE", payload: saved });
     }
   }, [dispatch]);
-
-  // Fetch AI guidance when reaching the final step
-  useEffect(() => {
-    if (state.currentStep === "AI_GUIDANCE" && !state.aiResponse && !state.isLoading) {
-      fetchGuidance();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.currentStep]);
 
   const fetchGuidance = useCallback(async () => {
     dispatch({ type: "SET_LOADING", payload: true });
@@ -96,6 +89,14 @@ function EmergencyFlow() {
       dispatch({ type: "SET_AI_RESPONSE", payload: fallback });
     }
   }, [state.answers, state.language, dispatch]);
+
+  // Fetch AI guidance when reaching the final step
+  useEffect(() => {
+    if (state.currentStep === "AI_GUIDANCE" && !state.aiResponse && !state.isLoading) {
+      fetchGuidance();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.currentStep]);
 
   const handleLanguageToggle = (lang: Language) => {
     dispatch({ type: "SET_LANGUAGE", payload: lang });
@@ -235,7 +236,7 @@ function EmergencyFlow() {
 }
 
 // Fallback instructions when the AI API is unavailable
-function getFallbackInstructionsEN(answers: Record<string, unknown>): string {
+function getFallbackInstructionsEN(answers: TriageAnswers): string {
   const lines: string[] = [];
   lines.push("## Emergency First-Aid Steps\n");
   lines.push("**⚠️ AI service is currently unavailable. Here are general first-aid guidelines:**\n");
@@ -268,7 +269,7 @@ function getFallbackInstructionsEN(answers: Record<string, unknown>): string {
   return lines.join("\n");
 }
 
-function getFallbackInstructionsAR(answers: Record<string, unknown>): string {
+function getFallbackInstructionsAR(answers: TriageAnswers): string {
   const lines: string[] = [];
   lines.push("## خطوات الإسعافات الأولية\n");
   lines.push("**⚠️ خدمة الذكاء الاصطناعي غير متاحة حالياً. إليك إرشادات عامة:**\n");
